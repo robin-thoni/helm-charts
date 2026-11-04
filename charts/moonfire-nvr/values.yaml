@@ -54,15 +54,22 @@ config: |
   [[binds]]
   ipv4 = "0.0.0.0:8080"
 
-# Persistent storage for the SQLite database and recorded video.
+# Separate persistent volumes for the SQLite database and recorded video.
 persistence:
   enabled: true
-  existingClaim: ""
-  accessModes:
-    - ReadWriteOnce
-  size: 100Gi
-  storageClass: ""
-  mountPath: /var/lib/moonfire-nvr
+  retain: true
+  database:
+    existingClaim: ""
+    accessModes:
+      - ReadWriteOnce
+    size: 1Gi
+    storageClass: ""
+  media:
+    existingClaim: ""
+    accessModes:
+      - ReadWriteOnce
+    size: 100Gi
+    storageClass: ""
 
 command: ["run"]
 

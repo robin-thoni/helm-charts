@@ -9,14 +9,14 @@ The chart defaults to the latest upstream release at chart publication time (`v0
 Moonfire requires a TOML config file at `/etc/moonfire-nvr.toml` and an initialized database. The chart always creates a ConfigMap containing this file. Set its contents through the mandatory `config` value:
 
 ```yaml
-config:
+config: |
   [[binds]]
   ipv4 = "0.0.0.0:8080"
 ```
 
 The upstream installation guide includes further configuration examples. Review its security guidance before exposing the web interface.
 
-The chart creates a 100Gi PVC mounted at `/var/lib/moonfire-nvr` by default. This holds the database and recordings. Configure Moonfire's sample file directory paths in the UI to point into that volume, and adjust the claim size and storage class for your installation. For large recording workloads, a dedicated mounted volume or additional PVC may be preferable; use `extraVolumes` and `extraVolumeMounts` for additional sample directories.
+The chart stores the SQLite database on a 10Gi PVC mounted at `/var/lib/moonfire-nvr/db` and recording media on a separate 100Gi PVC mounted at `/var/lib/moonfire-nvr/media`. Configure Moonfire's sample file directory as `/var/lib/moonfire-nvr/media`. Adjust each claim's size and storage class under `persistence.database` and `persistence.media`. Both claims use Helm's `keep` resource policy by default, so Helm leaves them in place when the release is uninstalled. Set `persistence.retain: false` to let Helm delete chart-managed claims on uninstall.
 
 An init container runs `moonfire-nvr init` before the recorder starts. Moonfire detects an existing initialized database and leaves it unchanged, so this also works on restarts and upgrades. When persistence is disabled, the chart uses an `emptyDir` shared by the init container and recorder for the lifetime of the Pod.
 
@@ -32,7 +32,7 @@ Moonfire binds its HTTP interface on port 8080. Use the chart's Service, Ingress
 
 ## Run interactive configuration
 
-Moonfire's `config` command updates the database interactively. Stop the recorder first so it does not hold the database open, then start a temporary Pod with the same data PVC:
+Moonfire's `config` command updates the database interactively. Stop the recorder first so it does not hold the database open, then start a temporary Pod with the same database and media PVCs:
 
 ```sh
 NAMESPACE=default
@@ -56,8 +56,10 @@ spec:
       stdin: true
       tty: true
       volumeMounts:
-        - name: data
-          mountPath: /var/lib/moonfire-nvr
+        - name: database
+          mountPath: /var/lib/moonfire-nvr/db
+        - name: media
+          mountPath: /var/lib/moonfire-nvr/media
         - name: config
           mountPath: /etc/moonfire-nvr.toml
           subPath: moonfire-nvr.toml
@@ -69,12 +71,15 @@ spec:
           mountPath: /usr/share/zoneinfo
           readOnly: true
   volumes:
-    - name: data
+    - name: database
       persistentVolumeClaim:
-        claimName: $APP
+        claimName: ${APP}-database
+    - name: media
+      persistentVolumeClaim:
+        claimName: ${APP}-media
     - name: config
       configMap:
-        name: $APP-config
+        name: ${APP}-config
         items:
           - key: moonfire-nvr.toml
             path: moonfire-nvr.toml
@@ -93,4 +98,4 @@ kubectl delete pod moonfire-config -n "$NAMESPACE"
 kubectl scale statefulset "$APP" -n "$NAMESPACE" --replicas=1
 ```
 
-Set `NAMESPACE` and `RELEASE` to your Helm release. If you use `fullnameOverride`, an existing PVC, or a non-default image tag, update the corresponding names and image above. After the interactive command exits, delete the temporary Pod and scale the StatefulSet back to one replica.
+Set `NAMESPACE` and `RELEASE` to your Helm release. If you use `fullnameOverride`, existing PVCs, or a non-default image tag, update the corresponding names and image above. After the interactive command exits, delete the temporary Pod and scale the StatefulSet back to one replica.

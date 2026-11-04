@@ -42,8 +42,10 @@ spec:
           command: ["moonfire-nvr"]
           args: ["init"]
           volumeMounts:
-            - name: data
-              mountPath: {{ .Values.persistence.mountPath }}
+            - name: database
+              mountPath: /var/lib/moonfire-nvr/db
+            - name: media
+              mountPath: /var/lib/moonfire-nvr/media
             - name: localtime
               mountPath: /etc/localtime
               readOnly: true
@@ -82,8 +84,10 @@ spec:
             {{- toYaml . | nindent 12 }}
           {{- end }}
           volumeMounts:
-            - name: data
-              mountPath: {{ .Values.persistence.mountPath }}
+            - name: database
+              mountPath: /var/lib/moonfire-nvr/db
+            - name: media
+              mountPath: /var/lib/moonfire-nvr/media
             - name: config
               mountPath: /etc/moonfire-nvr.toml
               subPath: moonfire-nvr.toml
@@ -101,10 +105,17 @@ spec:
             {{- toYaml . | nindent 12 }}
             {{- end }}
       volumes:
-        - name: data
+        - name: database
           {{- if .Values.persistence.enabled }}
           persistentVolumeClaim:
-            claimName: {{ .Values.persistence.existingClaim | default (include "moonfire-nvr.fullname" .) }}
+            claimName: {{ .Values.persistence.database.existingClaim | default (printf "%s-database" (include "moonfire-nvr.fullname" .)) }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: media
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.media.existingClaim | default (printf "%s-media" (include "moonfire-nvr.fullname" .)) }}
           {{- else }}
           emptyDir: {}
           {{- end }}
