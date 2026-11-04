@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "moonfire-nvr.configMapName" . }}
+  labels:
+    {{- include "moonfire-nvr.labels" . | nindent 4 }}
+data:
+  moonfire-nvr.toml: |
+{{ .Values.config | nindent 4 }}
