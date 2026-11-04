@@ -29,3 +29,68 @@ extraEnv:
 ```
 
 Moonfire binds its HTTP interface on port 8080. Use the chart's Service, Ingress, or HTTPRoute settings to expose it. The HTTP server itself does not provide HTTPS; terminate TLS at a trusted proxy or gateway.
+
+## Run interactive configuration
+
+Moonfire's `config` command updates the database interactively. Stop the recorder first so it does not hold the database open, then start a temporary Pod with the same data PVC:
+
+```sh
+NAMESPACE=default
+RELEASE=moonfire
+APP="$RELEASE-moonfire-nvr" # If the release name contains "moonfire-nvr", APP is just RELEASE.
+IMAGE=ghcr.io/scottlamb/moonfire-nvr:v0.7.33
+
+kubectl scale deployment "$APP" -n "$NAMESPACE" --replicas=0
+
+kubectl apply -n "$NAMESPACE" -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: moonfire-config
+spec:
+  restartPolicy: Never
+  containers:
+    - name: moonfire-config
+      image: $IMAGE
+      command: ["moonfire-nvr", "config"]
+      stdin: true
+      tty: true
+      volumeMounts:
+        - name: data
+          mountPath: /var/lib/moonfire-nvr
+        - name: config
+          mountPath: /etc/moonfire-nvr.toml
+          subPath: moonfire-nvr.toml
+          readOnly: true
+        - name: localtime
+          mountPath: /etc/localtime
+          readOnly: true
+        - name: zoneinfo
+          mountPath: /usr/share/zoneinfo
+          readOnly: true
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: $APP
+    - name: config
+      configMap:
+        name: $APP-config
+        items:
+          - key: moonfire-nvr.toml
+            path: moonfire-nvr.toml
+    - name: localtime
+      hostPath:
+        path: /etc/localtime
+        type: File
+    - name: zoneinfo
+      hostPath:
+        path: /usr/share/zoneinfo
+        type: Directory
+EOF
+
+kubectl attach -it moonfire-config -n "$NAMESPACE"
+kubectl delete pod moonfire-config -n "$NAMESPACE"
+kubectl scale deployment "$APP" -n "$NAMESPACE" --replicas=1
+```
+
+Set `NAMESPACE` and `RELEASE` to your Helm release. If you use `fullnameOverride`, an existing PVC, or a non-default image tag, update the corresponding names and image above. After the interactive command exits, delete the temporary Pod and scale the Deployment back to one replica.
