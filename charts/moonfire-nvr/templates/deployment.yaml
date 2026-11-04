@@ -45,6 +45,12 @@ spec:
           volumeMounts:
             - name: data
               mountPath: {{ .Values.persistence.mountPath }}
+            - name: localtime
+              mountPath: /etc/localtime
+              readOnly: true
+            - name: zoneinfo
+              mountPath: /usr/share/zoneinfo
+              readOnly: true
       containers:
         - name: {{ .Chart.Name }}
           {{- with .Values.securityContext }}
@@ -83,6 +89,12 @@ spec:
               mountPath: /etc/moonfire-nvr.toml
               subPath: moonfire-nvr.toml
               readOnly: true
+            - name: localtime
+              mountPath: /etc/localtime
+              readOnly: true
+            - name: zoneinfo
+              mountPath: /usr/share/zoneinfo
+              readOnly: true
             {{- with .Values.volumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -103,6 +115,14 @@ spec:
             items:
               - key: moonfire-nvr.toml
                 path: moonfire-nvr.toml
+        - name: localtime
+          hostPath:
+            path: /etc/localtime
+            type: File
+        - name: zoneinfo
+          hostPath:
+            path: /usr/share/zoneinfo
+            type: Directory
         {{- with .Values.volumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

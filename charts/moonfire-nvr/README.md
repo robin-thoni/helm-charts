@@ -20,4 +20,12 @@ The chart creates a 100Gi PVC mounted at `/var/lib/moonfire-nvr` by default. Thi
 
 An init container runs `moonfire-nvr init` before the recorder starts. Moonfire detects an existing initialized database and leaves it unchanged, so this also works on restarts and upgrades. When persistence is disabled, the chart uses an `emptyDir` shared by the init container and recorder for the lifetime of the Pod.
 
+Both containers mount the node's `/etc/localtime` and `/usr/share/zoneinfo` read-only so Moonfire can use the node's local time zone.
+You'll also need to set the `TZ` variable:
+```
+extraEnv:
+  - name: TZ
+    value: "Europe/Paris"
+```
+
 Moonfire binds its HTTP interface on port 8080. Use the chart's Service, Ingress, or HTTPRoute settings to expose it. The HTTP server itself does not provide HTTPS; terminate TLS at a trusted proxy or gateway.
