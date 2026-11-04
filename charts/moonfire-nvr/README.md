@@ -40,7 +40,7 @@ RELEASE=moonfire
 APP="$RELEASE-moonfire-nvr" # If the release name contains "moonfire-nvr", APP is just RELEASE.
 IMAGE=ghcr.io/scottlamb/moonfire-nvr:v0.7.33
 
-kubectl scale deployment "$APP" -n "$NAMESPACE" --replicas=0
+kubectl scale statefulset "$APP" -n "$NAMESPACE" --replicas=0
 
 kubectl apply -n "$NAMESPACE" -f - <<EOF
 apiVersion: v1
@@ -90,7 +90,7 @@ EOF
 
 kubectl attach -it moonfire-config -n "$NAMESPACE"
 kubectl delete pod moonfire-config -n "$NAMESPACE"
-kubectl scale deployment "$APP" -n "$NAMESPACE" --replicas=1
+kubectl scale statefulset "$APP" -n "$NAMESPACE" --replicas=1
 ```
 
-Set `NAMESPACE` and `RELEASE` to your Helm release. If you use `fullnameOverride`, an existing PVC, or a non-default image tag, update the corresponding names and image above. After the interactive command exits, delete the temporary Pod and scale the Deployment back to one replica.
+Set `NAMESPACE` and `RELEASE` to your Helm release. If you use `fullnameOverride`, an existing PVC, or a non-default image tag, update the corresponding names and image above. After the interactive command exits, delete the temporary Pod and scale the StatefulSet back to one replica.

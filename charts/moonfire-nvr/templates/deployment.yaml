@@ -1,13 +1,12 @@
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: {{ include "moonfire-nvr.fullname" . }}
   labels:
     {{- include "moonfire-nvr.labels" . | nindent 4 }}
 spec:
-  {{- if not .Values.autoscaling.enabled }}
-  replicas: {{ .Values.replicaCount }}
-  {{- end }}
+  serviceName: {{ include "moonfire-nvr.fullname" . }}
+  replicas: 1
   selector:
     matchLabels:
       {{- include "moonfire-nvr.selectorLabels" . | nindent 6 }}
