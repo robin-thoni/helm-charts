@@ -3,8 +3,8 @@ Moonfire NVR requires an initialized database and a configuration file before it
 1. Edit the mandatory `config` value to configure `moonfire-nvr.toml`. The upstream
    install guide has configuration examples:
    https://github.com/scottlamb/moonfire-nvr/blob/master/guide/install.md
-2. Initialize the database in the mounted data volume with `moonfire-nvr init` before
-   starting the recorder. See the chart README for a one-time initialization workflow.
+2. The init container initializes the database before the recorder starts. It is safe
+   to run again because Moonfire leaves an existing initialized database unchanged.
 3. Get the application URL by running these commands:
 {{- if .Values.httpRoute.enabled }}
 {{- if .Values.httpRoute.hostnames }}

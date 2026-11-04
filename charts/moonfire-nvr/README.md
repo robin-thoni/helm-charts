@@ -18,6 +18,6 @@ The upstream installation guide includes further configuration examples. Review 
 
 The chart creates a 100Gi PVC mounted at `/var/lib/moonfire-nvr` by default. This holds the database and recordings. Configure Moonfire's sample file directory paths in the UI to point into that volume, and adjust the claim size and storage class for your installation. For large recording workloads, a dedicated mounted volume or additional PVC may be preferable; use `extraVolumes` and `extraVolumeMounts` for additional sample directories.
 
-Initialize the database once against the release PVC before normal operation. One way is to temporarily install or upgrade with `command: ["init"]`, wait for the pod to complete successfully, then restore `command: ["run"]`. Keep the same claim for both steps. The default `run` command is suitable after initialization.
+An init container runs `moonfire-nvr init` before the recorder starts. Moonfire detects an existing initialized database and leaves it unchanged, so this also works on restarts and upgrades. When persistence is disabled, the chart uses an `emptyDir` shared by the init container and recorder for the lifetime of the Pod.
 
 Moonfire binds its HTTP interface on port 8080. Use the chart's Service, Ingress, or HTTPRoute settings to expose it. The HTTP server itself does not provide HTTPS; terminate TLS at a trusted proxy or gateway.
