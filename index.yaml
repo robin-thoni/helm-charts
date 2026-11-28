@@ -103,4 +103,15 @@ entries:
     urls:
     - https://github.com/robin-thoni/helm-charts/releases/download/saltstack-server-0.0.1/saltstack-server-0.0.1.tgz
     version: 0.0.1
-generated: "2026-10-28T13:37:46.954897711Z"
+  www:
+  - apiVersion: v2
+    appVersion: 0.0.0
+    created: "2026-11-28T17:08:07.330729214Z"
+    description: A generic Helm chart for simple web apps
+    digest: a1cdd69f157c26c614ad3ca14336f9fefbac4fa651bf57771c3d013a6cc09eb2
+    name: www
+    type: application
+    urls:
+    - https://github.com/robin-thoni/helm-charts/releases/download/www-0.1.0/www-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-11-28T17:08:07.33075316Z"
