@@ -40,9 +40,32 @@ spec:
           {{- end }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: MODE
+              value: {{ .Values.librespeed.mode | quote }}
+            - name: WEBPORT
+              value: {{ .Values.librespeed.webport | quote }}
+            - name: TELEMETRY
+              value: {{ .Values.librespeed.telemetry | quote }}
+            - name: ENABLE_ID_OBFUSCATION
+              value: {{ .Values.librespeed.enableIdObfuscation | quote }}
+            - name: REDACT_IP_ADDRESSES
+              value: {{ .Values.librespeed.redactIpAddresses | quote }}
+            - name: DISABLE_IPINFO
+              value: {{ .Values.librespeed.disableIpinfo | quote }}
+            {{- $env := dict "TITLE" .Values.frontend.title "TAGLINE" .Values.frontend.tagline "USE_NEW_DESIGN" .Values.frontend.useNewDesign "SERVER_LIST_URL" .Values.frontend.serverListUrl "OBFUSCATION_SALT" .Values.librespeed.obfuscationSalt "DB_TYPE" .Values.librespeed.dbType "DB_HOSTNAME" .Values.librespeed.dbHostname "DB_PORT" .Values.librespeed.dbPort "DB_NAME" .Values.librespeed.dbName "DB_USERNAME" .Values.librespeed.dbUsername "DB_PASSWORD" .Values.librespeed.dbPassword "PASSWORD" .Values.librespeed.password "GDPR_EMAIL" .Values.librespeed.gdprEmail "IPINFO_APIKEY" .Values.backend.ipinfoApikey "DISTANCE" .Values.librespeed.distance -}}
+            {{- range $name, $value := $env }}
+            {{- if ne (toString $value) "" }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- end }}
+            {{- with .Values.librespeed.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           ports:
             - name: http
-              containerPort: {{ .Values.service.port }}
+              containerPort: {{ .Values.librespeed.webport }}
               protocol: TCP
           {{- with .Values.livenessProbe }}
           livenessProbe:
@@ -56,13 +79,37 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          {{- with .Values.volumeMounts }}
+          {{- if or .Values.volumeMounts .Values.frontend.serversJson .Values.persistence.enabled }}
           volumeMounts:
+            {{- if .Values.frontend.serversJson }}
+            - name: servers
+              mountPath: /servers.json
+              subPath: servers.json
+              readOnly: true
+            {{- end }}
+            {{- if .Values.persistence.enabled }}
+            - name: database
+              mountPath: /database
+            {{- end }}
+            {{- with .Values.volumeMounts }}
             {{- toYaml . | nindent 12 }}
+            {{- end }}
           {{- end }}
-      {{- with .Values.volumes }}
+      {{- if or .Values.volumes .Values.frontend.serversJson .Values.persistence.enabled }}
       volumes:
+        {{- if .Values.frontend.serversJson }}
+        - name: servers
+          configMap:
+            name: {{ include "librespeed.fullname" . }}-servers
+        {{- end }}
+        {{- if .Values.persistence.enabled }}
+        - name: database
+          persistentVolumeClaim:
+            claimName: {{ default (printf "%s-database" (include "librespeed.fullname" .)) .Values.persistence.existingClaim }}
+        {{- end }}
+        {{- with .Values.volumes }}
         {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
