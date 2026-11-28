@@ -1,0 +1,10 @@
+{{- if .Values.frontend.serversJson }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "librespeed.fullname" . }}-servers
+  labels:
+    {{- include "librespeed.labels" . | nindent 4 }}
+data:
+  servers.json: {{ toJson .Values.frontend.serversJson | quote }}
+{{- end }}
