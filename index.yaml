@@ -11,6 +11,17 @@ entries:
     urls:
     - https://github.com/robin-thoni/helm-charts/releases/download/dummy-0.1.4/dummy-0.1.4.tgz
     version: 0.1.4
+  librespeed:
+  - apiVersion: v2
+    appVersion: 6.3.1
+    created: "2026-11-28T20:55:49.476159094Z"
+    description: A Helm chart for Kubernetes
+    digest: b11539e73d67693ced42685108719c9a096b24d22c95fb7db945f1c6425b4e99
+    name: librespeed
+    type: application
+    urls:
+    - https://github.com/robin-thoni/helm-charts/releases/download/librespeed-0.1.0/librespeed-0.1.0.tgz
+    version: 0.1.0
   roundcube:
   - apiVersion: v2
     appVersion: 1.7.5
@@ -114,4 +125,4 @@ entries:
     urls:
     - https://github.com/robin-thoni/helm-charts/releases/download/www-0.1.0/www-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-28T17:08:07.33075316Z"
+generated: "2026-11-28T20:55:49.476175488Z"
