@@ -22,6 +22,17 @@ entries:
     urls:
     - https://github.com/robin-thoni/helm-charts/releases/download/librespeed-0.1.0/librespeed-0.1.0.tgz
     version: 0.1.0
+  moonfire-nvr:
+  - apiVersion: v2
+    appVersion: v0.7.33
+    created: "2026-11-29T10:36:43.740123739Z"
+    description: Moonfire NVR video recorder for IP cameras
+    digest: e8ce9d70f9e14414e96eba9517bb4a2b33e7f3307944d0a8cf78383842dfaa1e
+    name: moonfire-nvr
+    type: application
+    urls:
+    - https://github.com/robin-thoni/helm-charts/releases/download/moonfire-nvr-0.1.0/moonfire-nvr-0.1.0.tgz
+    version: 0.1.0
   roundcube:
   - apiVersion: v2
     appVersion: 1.7.5
@@ -125,4 +136,4 @@ entries:
     urls:
     - https://github.com/robin-thoni/helm-charts/releases/download/www-0.1.0/www-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-28T20:55:49.476175488Z"
+generated: "2026-11-29T10:36:43.740138597Z"
